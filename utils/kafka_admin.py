@@ -3,13 +3,13 @@ from confluent_kafka.admin import NewTopic, AdminClient
 
 from config import (
     KAFKA_BOOTSTRAP_SERVERS,
-    TASKS_TOPIC,
+    ALL_TOPICS,
     TASKS_TOPIC_PARTITIONS,
     TASKS_TOPIC_REPLICATION_FACTOR, 
 )
 
-def ensure_topic_exists(
-    topic_name: str = TASKS_TOPIC,
+def ensure_topics_exists(
+    topics: list[str] = ALL_TOPICS,
     num_partitions: int = TASKS_TOPIC_PARTITIONS,
     replication_factor: int = TASKS_TOPIC_REPLICATION_FACTOR,
     bootstrap_servers: str = KAFKA_BOOTSTRAP_SERVERS,
@@ -18,13 +18,15 @@ def ensure_topic_exists(
     #create a kafka topic if doesnt already exist
     admin = AdminClient({"bootstrap.servers" : bootstrap_servers})
 
-    new_topic = NewTopic(
-        topic = topic_name,
-        num_partitions = num_partitions,
-        replication_factor= replication_factor
+    new_topic = [
+        NewTopic(
+            topic = topic,
+            num_partitions = num_partitions,
+            replication_factor= replication_factor
     )
-
-    futures = admin.create_topics([new_topic])
+    for topic in topics
+]
+    futures = admin.create_topics(new_topic)
     for topic, future in futures.items():
         try:
             future.result()
@@ -36,4 +38,4 @@ def ensure_topic_exists(
             else:
                 raise
 if __name__ == "__main__":
-    ensure_topic_exists()
+    ensure_topics_exists()

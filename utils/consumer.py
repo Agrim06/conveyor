@@ -1,10 +1,11 @@
 import json
+import argparse
 
 from confluent_kafka import Consumer, KafkaError, KafkaException
 
-from config import KAFKA_BOOTSTRAP_SERVERS, TASKS_TOPIC, WORKER_GROUP_ID
+from config import KAFKA_BOOTSTRAP_SERVERS, ALL_TOPICS, WORKER_GROUP_ID
 
-def run_consumer(topic:str = TASKS_TOPIC, group_id: str =WORKER_GROUP_ID, bootstrap_servers: str = KAFKA_BOOTSTRAP_SERVERS):
+def run_consumer(topics:list[str] = ALL_TOPICS, group_id: str =WORKER_GROUP_ID, bootstrap_servers: str = KAFKA_BOOTSTRAP_SERVERS):
     #Poll kafka for JSON job
     consumer = Consumer(
         {
@@ -14,8 +15,8 @@ def run_consumer(topic:str = TASKS_TOPIC, group_id: str =WORKER_GROUP_ID, bootst
         }
     )
 
-    consumer.subscribe([topic])
-    print(f"Listening on '{topic}' as group '{group_id}'... (Ctrl+C to stop)")
+    consumer.subscribe(topics)
+    print(f"Listening on '{topics}' as group '{group_id}'... (Ctrl+C to stop)")
 
     try:
         while True:
@@ -48,4 +49,12 @@ def run_consumer(topic:str = TASKS_TOPIC, group_id: str =WORKER_GROUP_ID, bootst
         consumer.close()
 
 if __name__ == "__main__":
-    run_consumer()
+    parser = argparse.ArgumentParser(description="Run Conveyor multi-topic consumer")
+    parser.add_argument(
+        "--topics",
+        nargs="+",
+        default=ALL_TOPICS,
+        help="Topics to subscribe to (defaults to all job topics)",
+    )
+    args = parser.parse_args()
+    run_consumer(topics=args.topics)

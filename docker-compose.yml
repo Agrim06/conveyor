@@ -36,12 +36,14 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092
-        --create --if-not-exists
-        --topic tasks-topic
-        --partitions 3
-        --replication-factor 1
-        && echo "tasks-topic is ready."
+        for topic in email-tasks report-tasks file-processing-tasks; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092
+          --create --if-not-exists
+          --topic "$topic"
+          --partitions 3
+          --replication-factor 1;
+        done
+        && echo "All task topics are ready."
 
 volumes:
   kafka_data:
