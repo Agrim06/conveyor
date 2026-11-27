@@ -8,8 +8,8 @@ def run_consumer(topic:str = TASKS_TOPIC, group_id: str =WORKER_GROUP_ID, bootst
     #Poll kafka for JSON job
     consumer = Consumer(
         {
-        "bootstrap_servers" : bootstrap_servers,
-        "group_id": group_id,
+        "bootstrap.servers" : bootstrap_servers,
+        "group.id": group_id,
         "auto.offset.reset" : "earliest",
         }
     )

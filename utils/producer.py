@@ -24,7 +24,7 @@ class TaskProducer:
     
     def publish(self, job_type: str, data: dict[str, Any], job_id: str | None = None, topic: str = TASKS_TOPIC) -> str:
         #Serialize and publish jobs to kafka
-        job_id = job_id or f"job_{uuid64().hex[:8]}"
+        job_id = job_id or f"job_{uuid4().hex[:8]}"
         payload = {
             "job_id": job_id,
             "type": job_type,
